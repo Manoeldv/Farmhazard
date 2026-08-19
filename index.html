@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FARMHAZARD</title>
+  </head>
+  <body>
+    <!-- Tela de Loading Inicial -->
+    <div id="loading-screen">
+      <div class="loading-content">
+        <h1>FARMHAZARD</h1>
+        <p>Carregando Arsenal e Modelos 3D...</p>
+        <div class="progress-bar-container">
+          <div id="loading-progress" class="progress-bar"></div>
+        </div>
+        <p id="loading-percent">0%</p>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" style="display: none;">
+      <!-- Minimapa no HUD -->
+      <canvas id="minimap-canvas" width="200" height="200"></canvas>
+
+      <div id="crosshair"></div>
+      <div id="scope-overlay" style="display: none; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; background-size: contain; background-position: center; background-repeat: no-repeat; pointer-events: none; z-index: 10;"></div>
+      
+      <div id="stats-bottom-left">
+        <div id="health-bar-container">
+          <div id="health-bar"></div>
+        </div>
+        <div id="health-text">Vida: 100</div>
+      </div>
+
+      <div id="stats-bottom-right">
+        <div id="weapon-info">Arma: <span id="current-weapon">Rifle</span></div>
+        <div id="ammo-info">Munição: <span id="current-ammo">10/30</span></div>
+        <div id="equipment-info">
+          Curas (C): <span id="medkit-count">2</span> | 
+          Granada F. (4): <span id="grenade-count">3</span> | 
+          Smoke (5): <span id="smoke-count">2</span> | 
+          Minas (H): <span id="mine-count">2</span>
+        </div>
+      </div>
+
+      <div id="interaction-text">[F] Interagir</div>
+    </div>
+
+    <!-- Menus Modais -->
+    <div id="menu-overlay">
+      <!-- Start Screen -->
+      <div id="start-screen" class="menu-screen">
+        <h1>FARMHAZARD</h1>
+        
+        <div class="setup-section">
+          <h3>Dificuldade</h3>
+          <div class="btn-group" id="difficulty-group">
+            <button class="diff-btn active" data-diff="easy">Fácil</button>
+            <button class="diff-btn" data-diff="medium">Médio</button>
+            <button class="diff-btn" data-diff="hard">Difícil</button>
+            <button class="diff-btn" data-diff="propray">PROPRAY</button>
+          </div>
+
+          <button id="training-camp-btn" style="margin-top: 15px; background: #ff9900; color: #111; padding: 10px; font-weight: bold; border-radius: 5px; cursor: pointer;">CAMPO DE TREINAMENTO</button>
+
+          <h3>Arma Inicial</h3>
+          <div class="btn-group" id="weapon-group" style="flex-wrap: wrap; gap: 5px;">
+            <button class="wpn-btn active" data-wpn="ak47">AK-47</button>
+            <button class="wpn-btn" data-wpn="stg44">STG-44</button>
+            <button class="wpn-btn" data-wpn="carbine">Carabina</button>
+            <button class="wpn-btn" data-wpn="mp40">MP-40</button>
+            <button class="wpn-btn" data-wpn="thompson">Thompson</button>
+            <button class="wpn-btn" data-wpn="sniper">Sniper</button>
+            <button class="wpn-btn" data-wpn="shotgun">12 (Shotgun)</button>
+            <button class="wpn-btn" data-wpn="colt">Colt (Pistola)</button>
+            <button class="wpn-btn" data-wpn="revolver">Revólver</button>
+          </div>
+        </div>
+
+        <button id="start-game-btn" class="main-btn">INICIAR</button>
+        
+        <div class="controls-info">
+          WASD: Mover | Espaço: Pular | CTRL: Agachar | Esq: Atirar | Dir: Mirar | Scroll: Zoom<br>
+          1: Primária | 2: Secundária | 3: Facão | R: Recarregar | F: Pegar Arma<br>
+          C: Curar | 4: Granada | 5: Smoke | H: Mina
+        </div>
+      </div>
+
+      <!-- Inventory / Backpack -->
+      <div id="inventory-screen" class="menu-screen" style="display: none;">
+        <h2>Mochila</h2>
+        <div class="inventory-grid">
+          <div>Vida: <span id="inv-health">100</span></div>
+          <div>Kits Médicos: <span id="inv-medkits">2</span></div>
+          <div>Granadas: <span id="inv-grenades">3</span></div>
+          <div>Minas: <span id="inv-mines">2</span></div>
+          <div>Munição Rifle: <span id="inv-rifle-ammo">30</span></div>
+          <div>Munição Pistola: <span id="inv-pistol-ammo">50</span></div>
+          <div>Arma Equipada: <span id="inv-weapon">Rifle</span></div>
+        </div>
+        <p class="blink">Pressione TAB para fechar</p>
+      </div>
+
+      <!-- Map Screen -->
+      <div id="map-screen" class="menu-screen" style="display: none;">
+        <h2>Mapa da Fazenda</h2>
+        <div id="map-container">
+          <canvas id="map-canvas" width="600" height="600"></canvas>
+        </div>
+        <p class="blink">Pressione M para fechar</p>
+      </div>
+
+      <!-- Game Over / Victory -->
+      <div id="end-screen" class="menu-screen" style="display: none;">
+        <h1 id="end-title">VOCÊ MORREU</h1>
+        <p id="end-subtitle">Pressione ENTER para tentar novamente.</p>
+      </div>
+
+      <!-- Settings / Pause Screen -->
+      <div id="settings-screen" class="menu-screen" style="display: none;">
+        <h2>Pausado / Configurações</h2>
+        
+        <div class="settings-group">
+          <label>Sensibilidade do Mouse: <span id="sens-value">1.0</span></label>
+          <input type="range" id="sens-slider" min="0.1" max="5.0" step="0.1" value="1.0">
+        </div>
+
+        <h3>Áudio</h3>
+        <div class="settings-group">
+          <label>Volume Principal: <span id="master-vol-value">100%</span></label>
+          <input type="range" id="master-vol-slider" min="0" max="1" step="0.05" value="1.0">
+        </div>
+        <div class="settings-group">
+          <label>Música: <span id="music-vol-value">100%</span></label>
+          <input type="range" id="music-vol-slider" min="0" max="1" step="0.05" value="1.0">
+        </div>
+        <div class="settings-group">
+          <label>Efeitos Sonoros: <span id="sfx-vol-value">100%</span></label>
+          <input type="range" id="sfx-vol-slider" min="0" max="1" step="0.05" value="1.0">
+        </div>
+
+        <h3>Controles</h3>
+        <p style="font-size: 0.9rem;">Clique no botão e pressione a nova tecla</p>
+        <div class="settings-grid">
+          <div>Frente: <button id="btn-forward" class="key-btn">KeyW</button></div>
+          <div>Trás: <button id="btn-backward" class="key-btn">KeyS</button></div>
+          <div>Esquerda: <button id="btn-left" class="key-btn">KeyA</button></div>
+          <div>Direita: <button id="btn-right" class="key-btn">KeyD</button></div>
+          <div>Pular: <button id="btn-jump" class="key-btn">Space</button></div>
+          <div>Agachar: <button id="btn-crouch" class="key-btn">ControlLeft</button></div>
+          <div>Recarregar: <button id="btn-reload" class="key-btn">KeyR</button></div>
+          <div>Kit Médico: <button id="btn-medkit" class="key-btn">KeyC</button></div>
+          <div>Granada: <button id="btn-grenade" class="key-btn">Digit4</button></div>
+          <div>Smoke: <button id="btn-smoke" class="key-btn">Digit5</button></div>
+          <div>Mina: <button id="btn-mine" class="key-btn">KeyH</button></div>
+          <div>Interagir: <button id="btn-interact" class="key-btn">KeyF</button></div>
+          <div>Mochila: <button id="btn-inventory" class="key-btn">Tab</button></div>
+          <div>Mapa: <button id="btn-map" class="key-btn">KeyM</button></div>
+        </div>
+
+        <button id="btn-resume" style="margin-top: 20px; padding: 10px 20px; cursor: pointer; font-family: var(--font-ui); font-weight: bold; background-color: var(--secondary-color); border: none; border-radius: 5px;">Voltar ao Jogo (ESC)</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

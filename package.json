@@ -1,0 +1,22 @@
+{
+  "name": "em-obra",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"vite --host\" \"lt --port 5173\"",
+    "build": "vite build",
+    "preview": "vite preview",
+    "serve": "concurrently \"vite preview\" \"ssh -R 80:localhost:4173 -o StrictHostKeyChecking=no nokey@localhost.run\""
+  },
+  "devDependencies": {
+    "@types/three": "^0.184.1",
+    "concurrently": "^10.0.3",
+    "localtunnel": "^2.0.2",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.12"
+  },
+  "dependencies": {
+    "three": "^0.184.0"
+  }
+}
